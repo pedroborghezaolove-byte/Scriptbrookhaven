@@ -1,0 +1,307 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- ======================================================================
+-- 📌 ScreenGui
+-- ======================================================================
+local screenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+screenGui.Name = "StrixHub"
+
+-- ======================================================================
+-- 📌 Painel Principal
+-- ======================================================================
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 420, 0, 260)
+mainFrame.Position = UDim2.new(0.5, -210, 0.5, -130)
+mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+
+local border = Instance.new("UIStroke", mainFrame)
+border.Thickness = 1.5
+border.Color = Color3.fromRGB(255,255,255)
+
+-- ======================================================================
+-- 📌 Topbar com fechar e minimizar
+-- ======================================================================
+local topbar = Instance.new("Frame", mainFrame)
+topbar.Size = UDim2.new(1, 0, 0, 30)
+topbar.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+topbar.BorderSizePixel = 0
+Instance.new("UICorner", topbar).CornerRadius = UDim.new(0, 10)
+
+local title = Instance.new("TextLabel", topbar)
+title.Size = UDim2.new(1, -70, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "📌 Painel Strix"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextScaled = true
+
+-- Botão fechar
+local closeBtn = Instance.new("TextButton", topbar)
+closeBtn.Size = UDim2.new(0, 30, 0, 25)
+closeBtn.Position = UDim2.new(1, -35, 0.5, -12)
+closeBtn.BackgroundColor3 = Color3.fromRGB(120,0,0)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+closeBtn.TextScaled = true
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+-- Botão minimizar
+local minimizeBtn = Instance.new("TextButton", topbar)
+minimizeBtn.Size = UDim2.new(0, 30, 0, 25)
+minimizeBtn.Position = UDim2.new(1, -70, 0.5, -12)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+minimizeBtn.Text = "-"
+minimizeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+minimizeBtn.TextScaled = true
+Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(0, 6)
+
+-- ======================================================================
+-- 📌 Abas
+-- ======================================================================
+local tabsFrame = Instance.new("ScrollingFrame", mainFrame)
+tabsFrame.Size = UDim2.new(0, 110, 1, -40)
+tabsFrame.Position = UDim2.new(0, 5, 0, 35)
+tabsFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+tabsFrame.BorderSizePixel = 0
+tabsFrame.ScrollBarThickness = 4
+Instance.new("UICorner", tabsFrame).CornerRadius = UDim.new(0, 8)
+
+local layout = Instance.new("UIListLayout", tabsFrame)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Padding = UDim.new(0, 5)
+
+-- 📌 Conteúdo
+local contentFrame = Instance.new("Frame", mainFrame)
+contentFrame.Size = UDim2.new(1, -125, 1, -40)
+contentFrame.Position = UDim2.new(0, 120, 0, 35)
+contentFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+contentFrame.BorderSizePixel = 0
+Instance.new("UICorner", contentFrame).CornerRadius = UDim.new(0, 8)
+
+-- ======================================================================
+-- 📌 Helpers
+-- ======================================================================
+local tabs = {}
+local function createTab(name, emoji)
+    local btn = Instance.new("TextButton", tabsFrame)
+    btn.Size = UDim2.new(1, -10, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    btn.Text = emoji.." "..name
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.TextScaled = true
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    local page = Instance.new("ScrollingFrame", contentFrame)
+    page.Size = UDim2.new(1, -10, 1, -10)
+    page.Position = UDim2.new(0, 5, 0, 5)
+    page.BackgroundTransparency = 1
+    page.Visible = false
+    page.ScrollBarThickness = 6
+    Instance.new("UIListLayout", page).Padding = UDim.new(0, 6)
+
+    btn.MouseButton1Click:Connect(function()
+        for _,tab in pairs(tabs) do
+            tab.page.Visible = false
+            tab.button.BackgroundColor3 = Color3.fromRGB(40,40,40)
+        end
+        page.Visible = true
+        btn.BackgroundColor3 = Color3.fromRGB(70,0,120)
+    end)
+
+    table.insert(tabs, {button = btn, page = page})
+    return page
+end
+
+local function createButton(parent, text, callback)
+    local btn = Instance.new("TextButton", parent)
+    btn.Size = UDim2.new(0, 200, 0, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.TextScaled = true
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+local function createTextBox(parent, placeholder, callback)
+    local box = Instance.new("TextBox", parent)
+    box.Size = UDim2.new(0, 200, 0, 30)
+    box.BackgroundColor3 = Color3.fromRGB(60,60,60)
+    box.PlaceholderText = placeholder
+    box.Text = ""
+    box.TextColor3 = Color3.fromRGB(255,255,255)
+    box.ClearTextOnFocus = false
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
+    box.FocusLost:Connect(function(enter)
+        if enter then callback(box.Text) end
+    end)
+    return box
+end
+
+-- ======================================================================
+-- 📌 Criando abas
+-- ======================================================================
+local creditsTab   = createTab("Credits", "📜")
+local funTab       = createTab("Fun", "🎮")
+local avatarTab    = createTab("Avatar", "🧍")
+local houseTab     = createTab("House", "🏠")
+local carTab       = createTab("Car", "🚗")
+local rgbTab       = createTab("RGB", "🌈")
+local musicAllTab  = createTab("Music All", "🎵")
+local musicTab     = createTab("Music", "🎶")
+local trollTab     = createTab("Troll", "😈")
+local spamTab      = createTab("Spam", "💬")
+local scriptsTab   = createTab("Scripts", "📜")
+local teleportsTab = createTab("Teleports", "📍")
+
+tabs[1].page.Visible = true
+tabs[1].button.BackgroundColor3 = Color3.fromRGB(70,0,120)
+
+-- ======================================================================
+-- 📌 Conteúdo das Abas
+-- ======================================================================
+
+-- ⭐ Credits
+local lbl = Instance.new("TextLabel", creditsTab)
+lbl.Size = UDim2.new(0, 300, 0, 30)
+lbl.BackgroundTransparency = 1
+lbl.TextColor3 = Color3.fromRGB(255,255,255)
+lbl.TextScaled = true
+lbl.Text = "Painel Strix - Criador: Pz7"
+
+-- 🎮 Fun
+createTextBox(funTab, "Digite WalkSpeed", function(val)
+    LocalPlayer.Character.Humanoid.WalkSpeed = tonumber(val) or 16
+end)
+createTextBox(funTab, "Digite JumpPower", function(val)
+    LocalPlayer.Character.Humanoid.JumpPower = tonumber(val) or 50
+end)
+createButton(funTab, "Ativar Fly", function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"))()
+end)
+
+-- 🧍 Avatar
+createButton(avatarTab, "Copiar Skin", function()
+    local target = Players:GetPlayers()[2]
+    if target and target.Character then
+        for _,v in pairs(LocalPlayer.Character:GetChildren()) do
+            if v:IsA("Accessory") then v:Destroy() end
+        end
+        for _,v in pairs(target.Character:GetChildren()) do
+            if v:IsA("Accessory") then v:Clone().Parent = LocalPlayer.Character end
+        end
+    end
+end)
+
+-- 🏠 House
+createButton(houseTab, "Teleport Spawn 1", function()
+    LocalPlayer.Character:MoveTo(Vector3.new(-800, 50, 300))
+end)
+createButton(houseTab, "Teleport Spawn 2", function()
+    LocalPlayer.Character:MoveTo(Vector3.new(500, 50, -200))
+end)
+
+-- 🚗 Car
+createButton(carTab, "Spawn Carro", function()
+    print("Spawnar carro (placeholder, depende do jogo)")
+end)
+
+-- 🌈 RGB
+createButton(rgbTab, "Ativar RGB Painel", function()
+    spawn(function()
+        while mainFrame.Parent do
+            for i=0,255,5 do
+                border.Color = Color3.fromRGB(i, 0, 255-i)
+                task.wait(0.05)
+            end
+        end
+    end)
+end)
+
+-- 🎵 Music All
+createTextBox(musicAllTab, "ID Música (All)", function(id)
+    local sound = Instance.new("Sound", workspace)
+    sound.SoundId = "rbxassetid://"..id
+    sound:Play()
+end)
+
+-- 🎶 Music
+createTextBox(musicTab, "ID Música (Local)", function(id)
+    local sound = Instance.new("Sound", LocalPlayer:WaitForChild("PlayerGui"))
+    sound.SoundId = "rbxassetid://"..id
+    sound:Play()
+end)
+
+-- 😈 Troll
+createButton(trollTab, "Girar", function()
+    spawn(function()
+        while task.wait(0.1) do
+            if not LocalPlayer.Character then break end
+            LocalPlayer.Character:SetPrimaryPartCFrame(
+                LocalPlayer.Character:GetPrimaryPartCFrame() * CFrame.Angles(0, math.rad(15), 0)
+            )
+        end
+    end)
+end)
+
+-- 💬 Spam
+createTextBox(spamTab, "Mensagem Spam", function(msg)
+    spawn(function()
+        while task.wait(1) do
+            game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(msg, "All")
+        end
+    end)
+end)
+
+-- 📜 Scripts
+createTextBox(scriptsTab, "Cole link de script", function(link)
+    loadstring(game:HttpGet(link))()
+end)
+
+-- 📍 Teleports
+createButton(teleportsTab, "Hospital", function()
+    LocalPlayer.Character:MoveTo(Vector3.new(-500, 50, 100))
+end)
+createButton(teleportsTab, "Escola", function()
+    LocalPlayer.Character:MoveTo(Vector3.new(300, 50, -250))
+end)
+createButton(teleportsTab, "Supermercado", function()
+    LocalPlayer.Character:MoveTo(Vector3.new(100, 50, 400))
+end)
+
+-- ======================================================================
+-- 📌 Sistema fechar e minimizar
+-- ======================================================================
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = false
+    local dock = Instance.new("Frame", screenGui)
+    dock.Size = UDim2.new(0, 200, 0, 25)
+    dock.Position = UDim2.new(0.5, -100, 1, -40)
+    dock.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    dock.Active = true
+    dock.Draggable = true
+    Instance.new("UICorner", dock).CornerRadius = UDim.new(0, 8)
+
+    local reopen = Instance.new("TextButton", dock)
+    reopen.Size = UDim2.new(1, 0, 1, 0)
+    reopen.BackgroundTransparency = 1
+    reopen.Text = "📌 Strix (Clique p/ Restaurar)"
+    reopen.TextColor3 = Color3.fromRGB(255,255,255)
+    reopen.TextScaled = true
+
+    reopen.MouseButton1Click:Connect(function()
+        mainFrame.Visible = true
+        dock:Destroy()
+    end)
+end)
